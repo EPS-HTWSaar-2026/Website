@@ -1,0 +1,24 @@
+{
+  "tags": [
+    {
+      "tag": "TAG-001",
+      "rssi": -52,
+      "ap": "ESP32-A"
+    },
+    {
+      "tag": "TAG-002",
+      "rssi": -68,
+      "ap": "ESP32-B"
+    },
+    {
+      "tag": "TAG-003",
+      "rssi": -75,
+      "ap": "ESP32-C"
+    },
+    {
+      "tag": "TAG-004",
+      "rssi": -61,
+      "ap": "ESP32-A"
+    }
+  ]
+}
