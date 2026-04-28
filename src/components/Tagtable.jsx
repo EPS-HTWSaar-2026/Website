@@ -1,41 +1,71 @@
-export default function TagTable({ data }) {
+function formatDate(value) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString();
+}
+
+function statusClass(status) {
+  if (status === "online") return "badge-online";
+  if (status === "stale") return "badge-stale";
+  return "badge-offline";
+}
+
+export default function TagTable({ tags, search }) {
+  const filteredTags = tags.filter((tag) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+
+    return (
+      tag.tag_id.toLowerCase().includes(q) ||
+      tag.last_event.toLowerCase().includes(q) ||
+      tag.source.toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <table
-      border="1"
-      cellPadding="10"
-      style={{
-        width: "100%",
-        background: "white",
-        color: "black"
-      }}
-    >
-      <thead>
-        <tr>
-          <th>Tag</th>
-          <th>RSSI</th>
-          <th>Access Point</th>
-          <th>Time</th>
-          <th>Status</th>
-        </tr>
-      </thead>
+    <section className="panel">
+      <div className="panel-header">
+        <h2>Detected Tags</h2>
+        <span>{filteredTags.length} shown</span>
+      </div>
 
-      <tbody>
-        {data.map((item, index) => {
-          const online = item.rssi > -70;
-
-          return (
-            <tr key={index}>
-              <td>{item.tag}</td>
-              <td>{item.rssi}</td>
-              <td>{item.ap}</td>
-              <td>{item.time}</td>
-              <td>
-                {online ? "Online" : "Offline"}
-              </td>
+      <div className="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tag ID</th>
+              <th>RSSI</th>
+              <th>Status</th>
+              <th>Last Event</th>
+              <th>Channel</th>
+              <th>Source</th>
+              <th>Last Seen</th>
             </tr>
-          );
-        })}
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            {filteredTags.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="empty-state">
+                  No tags found
+                </td>
+              </tr>
+            ) : (
+              filteredTags.map((tag) => (
+                <tr key={tag.tag_id}>
+                  <td className="mono">{tag.tag_id}</td>
+                  <td>{tag.rssi}</td>
+                  <td>
+                    <span className={`badge ${statusClass(tag.status)}`}>{tag.status}</span>
+                  </td>
+                  <td>{tag.last_event}</td>
+                  <td>{tag.channel}</td>
+                  <td>{tag.source}</td>
+                  <td>{formatDate(tag.last_seen)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
